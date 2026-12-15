@@ -1,27 +1,35 @@
-Welcome to your new TanStack app! 
+# Reddit Referral
 
-# Getting Started
+This TanStack Start app uses Neon Managed Auth and Neon Postgres.
 
-To run this application:
+## Local development
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-# Building For Production
+`neon init` / `neon deploy` write Neon variables to `.env.local`. Keep these
+credentials out of version control; this repository's `.env.local` is tracked,
+so move the generated Neon variables to the ignored `.env` file before use.
+`VITE_NEON_AUTH_URL` must equal the public Auth base URL in `NEON_AUTH_BASE_URL`.
+The development command loads `.env`, while Vite loads the public Vite variable
+from `.env`.
 
-To build this application for production:
+## Production environment
+
+When deploying to Netlify, configure:
+
+- `DATABASE_URL` as a server-only variable for pooled Postgres queries.
+- `VITE_NEON_AUTH_URL` as the public Neon Auth base URL for the browser client.
+
+Do not expose `DATABASE_URL` or `DATABASE_URL_UNPOOLED` to client code. Use the
+unpooled URL only for migrations and administrative operations.
+
+## Build and tests
 
 ```bash
 pnpm build
-```
-
-## Testing
-
-This project uses [Vitest](https://vitest.dev/) for testing. You can run the tests with:
-
-```bash
 pnpm test
 ```
 
@@ -38,7 +46,7 @@ This app is configured to be built directly by Netlify when connected to GitHub.
 In the Netlify dashboard, set:
 
 - Build command: `pnpm build`
-- Publish directory: `.output/public`
+- Publish directory: `dist/client`
 - Node version: `22`
 
 The repo includes the Netlify-compatible TanStack Start plugin in `vite.config.ts` and the deployment config in `netlify.toml`.
@@ -59,7 +67,6 @@ Set any required app environment variables in Netlify site settings, especially 
 
 ## Linting & Formatting
 
-
 This project uses [eslint](https://eslint.org/) and [prettier](https://prettier.io/) for linting and formatting. Eslint is configured using [tanstack/eslint-config](https://tanstack.com/config/latest/docs/eslint). The following scripts are available:
 
 ```bash
@@ -68,9 +75,8 @@ pnpm format
 pnpm check
 ```
 
-
-
 ## Routing
+
 This project uses [TanStack Router](https://tanstack.com/router). The initial setup is a file based router. Which means that the routes are managed as files in `src/routes`.
 
 ### Adding A Route
@@ -130,7 +136,6 @@ export const Route = createRootRoute({
 The `<TanStackRouterDevtools />` component is not required so you can remove it if you don't want it in your layout.
 
 More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
 
 ## Data Fetching
 

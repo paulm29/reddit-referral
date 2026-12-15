@@ -1,14 +1,14 @@
+import { URL, fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { devtools } from '@tanstack/devtools-vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import viteTsConfigPaths from 'vite-tsconfig-paths'
-import { fileURLToPath, URL } from 'url'
-import netlify from '@netlify/vite-plugin-tanstack-start';
+import netlify from '@netlify/vite-plugin-tanstack-start'
 
 import tailwindcss from '@tailwindcss/vite'
 
-const config = defineConfig({
+const config = defineConfig(({ command }) => ({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -16,7 +16,7 @@ const config = defineConfig({
   },
   plugins: [
     devtools(),
-    netlify(),
+    ...(process.platform === 'win32' && command === 'serve' ? [] : [netlify()]),
     viteTsConfigPaths({
       projects: ['./tsconfig.json'],
     }),
@@ -28,6 +28,6 @@ const config = defineConfig({
       },
     }),
   ],
-})
+}))
 
 export default config

@@ -1,118 +1,287 @@
 import { createFileRoute } from '@tanstack/react-router'
-import {
-  Zap,
-  Server,
-  Route as RouteIcon,
-  Shield,
-  Waves,
-  Sparkles,
-} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { getNeonDatabaseStatus } from '@/data/neon'
+import { authClient } from '@/lib/neon-auth'
 
 export const Route = createFileRoute('/')({ component: App })
 
+type AuthMode = 'sign-in' | 'sign-up'
+type DatabaseStatus = Awaited<ReturnType<typeof getNeonDatabaseStatus>>
+
 export function App() {
-  const features = [
-    {
-      icon: <Zap className="w-12 h-12 text-cyan-400" />,
-      title: 'Powerful Server Functions',
-      description:
-        'Write server-side code that seamlessly integrates with your client components. Type-safe, secure, and simple.',
-    },
-    {
-      icon: <Server className="w-12 h-12 text-cyan-400" />,
-      title: 'Flexible Server Side Rendering',
-      description:
-        'Full-document SSR, streaming, and progressive enhancement out of the box. Control exactly what renders where.',
-    },
-    {
-      icon: <RouteIcon className="w-12 h-12 text-cyan-400" />,
-      title: 'API Routes',
-      description:
-        'Build type-safe API endpoints alongside your application. No separate backend needed.',
-    },
-    {
-      icon: <Shield className="w-12 h-12 text-cyan-400" />,
-      title: 'Strongly Typed Everything',
-      description:
-        'End-to-end type safety from server to client. Catch errors before they reach production.',
-    },
-    {
-      icon: <Waves className="w-12 h-12 text-cyan-400" />,
-      title: 'Full Streaming Support',
-      description:
-        'Stream data from server to client progressively. Perfect for AI applications and real-time updates.',
-    },
-    {
-      icon: <Sparkles className="w-12 h-12 text-cyan-400" />,
-      title: 'Next Generation Ready',
-      description:
-        'Built from the ground up for modern web applications. Deploy anywhere JavaScript runs.',
-    },
-  ]
+  const [authMode, setAuthMode] = useState<AuthMode>('sign-up')
+  const [userEmail, setUserEmail] = useState<string | null>(null)
+  const [authLoading, setAuthLoading] = useState(true)
+  const [authBusy, setAuthBusy] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
+  const [authMessage, setAuthMessage] = useState<string | null>(null)
+  const [databaseStatus, setDatabaseStatus] = useState<DatabaseStatus | null>(
+    null,
+  )
+  const [databaseLoading, setDatabaseLoading] = useState(false)
+  const [databaseError, setDatabaseError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+
+    void authClient
+      .getSession()
+      .then((result) => {
+        if (result.error) {
+          throw new Error(result.error.message)
+        }
+
+        if (active) {
+          setUserEmail(result.data?.user.email ?? null)
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setAuthError(
+            error instanceof Error
+              ? error.message
+              : 'Unable to restore the Neon Auth session',
+          )
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setAuthLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  async function handleAuthSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setAuthBusy(true)
+    setAuthError(null)
+    setAuthMessage(null)
+
+    const formData = new FormData(event.currentTarget)
+    const email = String(formData.get('email') ?? '').trim()
+    const password = String(formData.get('password') ?? '')
+
+    try {
+      const result =
+        authMode === 'sign-up'
+          ? await authClient.signUp.email({
+              name: email.split('@')[0] || 'Reddit Referral user',
+              email,
+              password,
+            })
+          : await authClient.signIn.email({ email, password })
+
+      if (result.error) {
+        throw new Error(result.error.message)
+      }
+
+      const sessionResult = await authClient.getSession()
+
+      if (sessionResult.error) {
+        throw new Error(sessionResult.error.message)
+      }
+
+      setUserEmail(sessionResult.data?.user.email ?? null)
+
+      if (!sessionResult.data?.user && authMode === 'sign-up') {
+        setAuthMessage(
+          'Account created. Check your email if verification is enabled, then sign in.',
+        )
+      }
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : 'Neon Auth request failed',
+      )
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  async function handleSignOut() {
+    setAuthBusy(true)
+    setAuthError(null)
+    setAuthMessage(null)
+
+    try {
+      const result = await authClient.signOut()
+
+      if (result.error) {
+        throw new Error(result.error.message)
+      }
+
+      setUserEmail(null)
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : 'Unable to sign out',
+      )
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  async function handleDatabaseCheck() {
+    setDatabaseLoading(true)
+    setDatabaseError(null)
+    setDatabaseStatus(null)
+
+    try {
+      setDatabaseStatus(await getNeonDatabaseStatus())
+    } catch (error) {
+      setDatabaseError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to connect to Neon Postgres',
+      )
+    } finally {
+      setDatabaseLoading(false)
+    }
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
-      <section className="relative py-20 px-6 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-purple-500/10"></div>
-        <div className="relative max-w-5xl mx-auto">
-          <div className="flex items-center justify-center gap-6 mb-6">
-            <img
-              src="/tanstack-circle-logo.png"
-              alt="TanStack Logo"
-              className="w-24 h-24 md:w-32 md:h-32"
-            />
-            <h1 className="text-6xl md:text-7xl font-black text-white [letter-spacing:-0.08em]">
-              <span className="text-gray-300">TANSTACK</span>{' '}
-              <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-                START
-              </span>
-            </h1>
-          </div>
-          <p className="text-2xl md:text-3xl text-gray-300 mb-4 font-light">
-            The framework for next generation AI applications
-          </p>
-          <p className="text-lg text-gray-400 max-w-3xl mx-auto mb-8">
-            Full-stack framework powered by TanStack Router for React and Solid.
-            Build modern applications with server functions, streaming, and type
-            safety.
-          </p>
-          <div className="flex flex-col items-center gap-4">
-            <a
-              href="https://tanstack.com/start"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-8 py-3 bg-cyan-500 hover:bg-cyan-600 text-white font-semibold rounded-lg transition-colors shadow-lg shadow-cyan-500/50"
-            >
-              Documentation
-            </a>
-            <p className="text-gray-400 text-sm mt-2">
-              Begin your TanStack Start journey by editing{' '}
-              <code className="px-2 py-1 bg-slate-700 rounded text-cyan-400">
-                /src/routes/index.tsx
-              </code>
-            </p>
-          </div>
-        </div>
-      </section>
+    <main className="min-h-screen bg-slate-950 px-6 py-16 text-slate-100">
+      <div className="mx-auto max-w-5xl">
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-cyan-400">
+          Reddit Referral
+        </p>
+        <h1 className="mb-3 text-4xl font-bold tracking-tight">
+          Neon services are ready to connect
+        </h1>
+        <p className="mb-10 max-w-2xl text-slate-300">
+          Create an account with Neon Auth and check the server-side Postgres
+          connection.
+        </p>
 
-      <section className="py-16 px-6 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((feature, index) => (
-            <div
-              key={index}
-              className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6 hover:border-cyan-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/10"
-            >
-              <div className="mb-4">{feature.icon}</div>
-              <h3 className="text-xl font-semibold text-white mb-3">
-                {feature.title}
-              </h3>
-              <p className="text-gray-400 leading-relaxed">
-                {feature.description}
+        <div className="grid gap-6 md:grid-cols-2">
+          <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
+            <h2 className="mb-1 text-xl font-semibold">Neon Auth</h2>
+            <p className="mb-6 text-sm text-slate-400">
+              Managed Better Auth account and session
+            </p>
+
+            {authLoading ? (
+              <p role="status">Restoring session...</p>
+            ) : userEmail ? (
+              <div className="space-y-4">
+                <p>
+                  Signed in as{' '}
+                  <span className="font-medium text-cyan-300">{userEmail}</span>
+                </p>
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={handleSignOut}
+                  className="rounded-lg bg-slate-700 px-4 py-2 font-medium hover:bg-slate-600 disabled:opacity-50"
+                >
+                  {authBusy ? 'Signing out...' : 'Sign out'}
+                </button>
+              </div>
+            ) : (
+              <>
+                <form onSubmit={handleAuthSubmit} className="space-y-4">
+                  <label className="block text-sm">
+                    Email
+                    <input
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    Password
+                    <input
+                      name="password"
+                      type="password"
+                      autoComplete={
+                        authMode === 'sign-up'
+                          ? 'new-password'
+                          : 'current-password'
+                      }
+                      minLength={8}
+                      required
+                      className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={authBusy}
+                    className="w-full rounded-lg bg-cyan-600 px-4 py-2 font-semibold hover:bg-cyan-500 disabled:opacity-50"
+                  >
+                    {authBusy
+                      ? 'Working…'
+                      : authMode === 'sign-up'
+                        ? 'Create account'
+                        : 'Sign in'}
+                  </button>
+                </form>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode(authMode === 'sign-up' ? 'sign-in' : 'sign-up')
+                    setAuthError(null)
+                    setAuthMessage(null)
+                  }}
+                  className="mt-4 text-sm text-cyan-300 hover:text-cyan-200"
+                >
+                  {authMode === 'sign-up'
+                    ? 'Already have an account? Sign in'
+                    : 'Need an account? Sign up'}
+                </button>
+              </>
+            )}
+
+            {authError && (
+              <p role="alert" className="mt-4 text-sm text-red-300">
+                {authError}
               </p>
-            </div>
-          ))}
+            )}
+            {authMessage && (
+              <p role="status" className="mt-4 text-sm text-emerald-300">
+                {authMessage}
+              </p>
+            )}
+          </section>
+
+          <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
+            <h2 className="mb-1 text-xl font-semibold">Neon Postgres</h2>
+            <p className="mb-6 text-sm text-slate-400">
+              Server-side query using the pooled connection
+            </p>
+            <button
+              type="button"
+              onClick={handleDatabaseCheck}
+              disabled={databaseLoading}
+              className="rounded-lg bg-cyan-600 px-4 py-2 font-semibold hover:bg-cyan-500 disabled:opacity-50"
+            >
+              {databaseLoading ? 'Checking…' : 'Check database connection'}
+            </button>
+            {databaseError && (
+              <p role="alert" className="mt-4 text-sm text-red-300">
+                {databaseError}
+              </p>
+            )}
+            {databaseStatus && (
+              <div role="status" className="mt-4 space-y-1 text-sm">
+                <p>
+                  Connected to{' '}
+                  <span className="font-medium text-emerald-300">
+                    {databaseStatus.database}
+                  </span>
+                </p>
+                <p className="break-all text-slate-400">
+                  Server time: {databaseStatus.serverTime}
+                </p>
+              </div>
+            )}
+          </section>
         </div>
-      </section>
-    </div>
+      </div>
+    </main>
   )
 }
