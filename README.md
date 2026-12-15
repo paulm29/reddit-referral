@@ -64,6 +64,7 @@ pnpm check
 
 This app is configured to be built directly by Netlify when connected to GitHub.
 Manage the site and its settings in the [Netlify dashboard](https://app.netlify.com/).
+Public site: [reddit-referral.netlify.app](https://reddit-referral.netlify.app)
 
 ### Project settings
 
@@ -93,6 +94,9 @@ In Netlify site settings, configure:
   the Functions scope in Netlify.
 - `VITE_NEON_AUTH_URL` as the public Neon Auth base URL, available at build time.
 - Any other required runtime variables, including those used by Sentry.
+
+If `VITE_NEON_AUTH_URL` is missing, pages still render, but the home page shows
+an Auth configuration warning and sign-in is unavailable.
 
 Do not expose `DATABASE_URL` or `DATABASE_URL_UNPOOLED` to client code. Use the
 unpooled URL only for migrations and administrative operations. Keep secrets in

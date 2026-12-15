@@ -23,6 +23,10 @@ export function App() {
   const [databaseError, setDatabaseError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (!authClient) {
+      return
+    }
+
     let active = true
 
     void authClient
@@ -58,6 +62,12 @@ export function App() {
 
   async function handleAuthSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (!authClient) {
+      setAuthError('Neon Auth is not configured')
+      return
+    }
+
     setAuthBusy(true)
     setAuthError(null)
     setAuthMessage(null)
@@ -103,6 +113,11 @@ export function App() {
   }
 
   async function handleSignOut() {
+    if (!authClient) {
+      setAuthError('Neon Auth is not configured')
+      return
+    }
+
     setAuthBusy(true)
     setAuthError(null)
     setAuthMessage(null)
@@ -163,7 +178,12 @@ export function App() {
               Managed Better Auth account and session
             </p>
 
-            {authLoading ? (
+            {!authClient ? (
+              <p role="alert" className="text-sm text-red-300">
+                Neon Auth is not configured. Set VITE_NEON_AUTH_URL in the
+                Netlify production build environment.
+              </p>
+            ) : authLoading ? (
               <p role="status">Restoring session...</p>
             ) : userEmail ? (
               <div className="space-y-4">
@@ -236,12 +256,12 @@ export function App() {
               </>
             )}
 
-            {authError && (
+            {authClient && authError && (
               <p role="alert" className="mt-4 text-sm text-red-300">
                 {authError}
               </p>
             )}
-            {authMessage && (
+            {authClient && authMessage && (
               <p role="status" className="mt-4 text-sm text-emerald-300">
                 {authMessage}
               </p>
