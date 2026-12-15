@@ -16,8 +16,8 @@
 
 ## Build and Test
 - `pnpm dev`: Start dev server with Sentry and dotenv
-- `pnpm build`: Vite build for Cloudflare Workers
-- `pnpm deploy`: Build and deploy to Cloudflare
+- `pnpm build`: Build the app for Netlify
+- Netlify builds and deploys the app from the connected Git repository
 - `pnpm lint`: ESLint with TanStack config
 - `pnpm format`: Prettier formatting
 - `pnpm check`: Combined lint and format
