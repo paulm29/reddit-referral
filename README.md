@@ -1,6 +1,12 @@
 # Reddit Referral
 
-This TanStack Start app uses Neon Managed Auth and Neon Postgres.
+This TanStack Start app uses Neon Managed Auth and Neon Postgres and is hosted
+on Netlify.
+
+Public site: [reddit-referral.netlify.app](https://reddit-referral.netlify.app)
+
+The public `/referrals` page reads the Neon `public.referral` table through a
+server function. Anyone who visits the page can see its referral codes.
 
 Source code, project history, and issue tracking are available in the
 [GitHub repository](https://github.com/paulm29/reddit-referral).
@@ -12,43 +18,45 @@ Source code, project history, and issue tracking are available in the
   - [Local environment](#local-environment)
   - [Build and tests](#build-and-tests)
   - [Linting and formatting](#linting-and-formatting)
-- [Deployment](#deployment)
-  - [Netlify](#netlify)
-    - [Project settings](#project-settings)
-    - [Connect the repo](#connect-the-repo)
-    - [Required environment variables](#required-environment-variables)
-- [App guide](APP_GUIDE.md)
-- [Demo files](#demo-files)
-- [Learn more](#learn-more)
+- [Neon database setup](NEON.md)
+- [Netlify deployment](NETLIFY.md)
+- [TanStack app guide](TANSTACK.md)
 
-# Local development
+## Local development
 
-## Getting started
+### Getting started
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-## Local environment
+### Local environment
 
-`neon init` / `neon deploy` write Neon variables to `.env.local`. Keep these
-credentials out of version control. `.env.local` is ignored by Git; move the
-generated Neon variables to `.env` for local development.
-`VITE_NEON_AUTH_URL` must equal the public Auth base URL in `NEON_AUTH_BASE_URL`.
-The development command loads `.env`, while Vite loads the public Vite variable
-from `.env`.
+Local development needs two values:
 
-Manage your Neon project, branches, and services in the [Neon Console](https://console.neon.tech/).
+- `DATABASE_URL` is the pooled Postgres connection string used by server-side
+  code. Treat it as a secret and never give it a `VITE_` prefix.
+- `VITE_NEON_AUTH_URL` is the Auth base URL for the active Neon branch. Set it
+  to the same URL as that branch's `NEON_AUTH_BASE_URL`. It is included in the
+  browser bundle, so use the public URL, not a password or database connection
+  string.
 
-## Build and tests
+Neon CLI commands may write generated values to `.env.local`. This repository's
+`pnpm dev` command explicitly loads `.env` before starting Vite. Copy
+`DATABASE_URL` from `.env.local` into `.env` in the repository root. Add
+`VITE_NEON_AUTH_URL` to `.env` with the same value as the active branch's
+`NEON_AUTH_BASE_URL`. Then run `pnpm dev`. Both files are ignored by Git; never
+commit them.
+
+### Build and tests
 
 ```bash
 pnpm build
 pnpm test
 ```
 
-## Linting and formatting
+### Linting and formatting
 
 This project uses [eslint](https://eslint.org/) and [prettier](https://prettier.io/) for linting and formatting. Eslint is configured using [tanstack/eslint-config](https://tanstack.com/config/latest/docs/eslint). The following scripts are available:
 
@@ -57,78 +65,3 @@ pnpm lint
 pnpm format
 pnpm check
 ```
-
-# Deployment
-
-## Netlify
-
-This app is configured to be built directly by Netlify when connected to GitHub.
-Manage the site and its settings in the [Netlify dashboard](https://app.netlify.com/).
-Public site: [reddit-referral.netlify.app](https://reddit-referral.netlify.app)
-
-### Project settings
-
-In the Netlify dashboard, set:
-
-- Build command: `pnpm build`
-- Publish directory: `dist/client`
-- Node version: `22`
-
-The repo includes the Netlify-compatible TanStack Start plugin in `vite.config.ts` and the deployment config in `netlify.toml`.
-
-### Connect the repo
-
-1. Log in to Netlify
-2. Click Add new site → Import an existing project
-3. Connect your GitHub repository
-4. Keep the default build settings above
-5. Deploy the site
-
-Netlify will build and deploy the project from GitHub automatically on pushes to the selected branch.
-
-### Required environment variables
-
-In Netlify site settings, configure:
-
-- `DATABASE_URL` as a server-only variable for pooled Postgres queries. Give it
-  the Functions scope in Netlify.
-- `VITE_NEON_AUTH_URL` as the public Neon Auth base URL, available at build time.
-- Any other required runtime variables, including those used by Sentry.
-
-If `VITE_NEON_AUTH_URL` is missing, pages still render, but the home page shows
-an Auth configuration warning and sign-in is unavailable.
-
-Do not expose `DATABASE_URL` or `DATABASE_URL_UNPOOLED` to client code. Use the
-unpooled URL only for migrations and administrative operations. Keep secrets in
-Netlify, not in the repository or GitHub Actions.
-
-## Referral page
-
-The public `/referrals` page reads every row from `public.referral` through a
-server function. Referral codes in this table are visible to anyone visiting
-the page. Set `DATABASE_URL` in the Netlify Functions scope, then run this SQL
-in the Neon SQL Editor:
-
-```sql
-CREATE TABLE IF NOT EXISTS public.referral (
-  referral_id integer GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-  name text NOT NULL,
-  description text NOT NULL,
-  code text NOT NULL UNIQUE
-);
-
-INSERT INTO public.referral (name, description, code)
-VALUES
-  ('Welcome offer', 'A discount for first-time customers', 'WELCOME10'),
-  ('Friend referral', 'A reward for referring a friend', 'FRIEND15'),
-  ('Community offer', 'A special offer for community members', 'COMMUNITY20')
-ON CONFLICT (code) DO NOTHING;
-```
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).

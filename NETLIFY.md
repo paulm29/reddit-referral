@@ -1,22 +1,42 @@
-VITE_NEON_AUTH_URL — build scope; use the same value as Neon’s NEON_AUTH_BASE_URL.
+# Netlify deployment
 
-DATABASE_URL — Functions/runtime scope; use the pooled connection string.
+The production site is [reddit-referral.netlify.app](https://reddit-referral.netlify.app).
+Netlify builds this repository from GitHub and automatically deploys pushes to
+the connected branch.
 
+## Build settings
 
-To finish, set VITE_NEON_AUTH_URL to Neon’s NEON_AUTH_BASE_URL in Netlify’s production Builds scope, and add the pooled DATABASE_URL directly in the production Functions scope. Then commit and push the changes and trigger a production deploy. The public.referral table also needs to be created and seeded using the SQL from my previous message.
+The project is configured with:
 
-https://app.netlify.com/projects/reddit-referral/configuration/env 
+- Build command: `pnpm build`
+- Publish directory: `dist/client`
+- Node.js version: `22`
 
-Add the environment variables in Netlify
-Open the reddit-referral Netlify project, then go to Project configuration → Environment variables. Add or edit each variable with the Production context:
+The Netlify-compatible TanStack Start adapter is in `vite.config.ts`; Netlify
+settings are in `netlify.toml`.
 
-VITE_NEON_AUTH_URL
+## Production environment variables
 
-Value: copy the value of NEON_AUTH_BASE_URL from your local .env file. Copy only this variable’s value—not the whole file.
-Scope: Builds
-This is a public URL, not a database credential.
-DATABASE_URL
+In the Netlify dashboard, open **Project configuration → Environment
+variables** and configure these values for the **Production** context:
 
-In Neon, open Connect for the production branch and turn on Connection pooling. Copy the pooled connection string; its hostname includes -pooler.
-Scope: Functions
-Enter it directly in Netlify. Don’t paste it into chat, commit it, or use DATABASE_URL_UNPOOLED.
+- **`DATABASE_URL` — Functions scope:** Use the pooled Neon connection string;
+  its hostname includes `-pooler`. Keep it server-only.
+- **`VITE_NEON_AUTH_URL` — Builds scope:** Set it to the production branch's
+  Neon Auth base URL.
+
+Neon provides `NEON_AUTH_BASE_URL` for a branch. Set `VITE_NEON_AUTH_URL` to
+that exact URL for the production branch; the app reads the `VITE_` variable
+for its browser Auth client. This URL is public. Do not use a local or preview
+branch's Auth URL in production. The app does not require a separate
+`NEON_AUTH_BASE_URL` variable in Netlify.
+
+Never expose `DATABASE_URL` to browser code or use `DATABASE_URL_UNPOOLED` for
+application queries. If `VITE_NEON_AUTH_URL` is missing, pages still render,
+but the home page shows a configuration warning and sign-in is unavailable.
+
+## Deploying changes
+
+Code pushes to the connected branch deploy automatically. After changing an
+environment variable, go to **Deploys → Trigger deploy → Deploy project** so
+the production build picks up the new value.
