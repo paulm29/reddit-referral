@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ClipboardType,
   Database,
+  Gift,
   Globe,
   Home,
   Menu,
@@ -71,6 +72,19 @@ export default function Header() {
           >
             <Home size={20} />
             <span className="font-medium">Home</span>
+          </Link>
+
+          <Link
+            to="/referrals"
+            onClick={() => setIsOpen(false)}
+            className="mb-2 flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-gray-800"
+            activeProps={{
+              className:
+                'mb-2 flex items-center gap-3 rounded-lg bg-cyan-600 p-3 transition-colors hover:bg-cyan-700',
+            }}
+          >
+            <Gift size={20} />
+            <span className="font-medium">Referrals</span>
           </Link>
 
           {/* Demo Links Start */}
