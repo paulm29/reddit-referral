@@ -70,10 +70,44 @@ $$;
 ## DML
 
 ```sql
-INSERT INTO public.referral (name, description, code)
+INSERT INTO public.referral (
+  company,
+  title,
+  description,
+  instructions,
+  offer_url,
+  code
+)
 VALUES
-  ('Welcome offer', 'A discount for first-time customers', 'WELCOME10'),
-  ('Friend referral', 'A reward for referring a friend', 'FRIEND15'),
-  ('Community offer', 'A special offer for community members', 'COMMUNITY20')
+  (
+    'Example Company',
+    'Welcome offer',
+    'A discount for first-time customers',
+    'Use code WELCOME10 at checkout.',
+    'https://example.com/offers/welcome',
+    'WELCOME10'
+  ),
+  (
+    'Example Company',
+    'Friend referral',
+    'A reward for referring a friend',
+    'Share your referral code with a friend.',
+    'https://example.com/offers/friend',
+    'FRIEND15'
+  ),
+  (
+    'Example Company',
+    'Community offer',
+    'A special offer for community members',
+    'Use code COMMUNITY20 at checkout.',
+    'https://example.com/offers/community',
+    'COMMUNITY20'
+  )
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO public.referral_code (referral_id, user_id, code)
+SELECT referral_id, '3461851a-af73-4b2f-91a4-bec7b7208cd4', 'PAUL-WELCOME10'
+FROM public.referral
+WHERE code = 'WELCOME10'
 ON CONFLICT (code) DO NOTHING;
 ```
