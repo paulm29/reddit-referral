@@ -9,7 +9,7 @@
     "**/routeTree.gen.ts": true
   },
 "chat.defaultConfiguration": {
-    "approvals": "allowAll"
+  "approvals": "allowAll"
 },
 "chat.permissions.default": "autoApprove",
 "chat.tools.global.autoApprove": true
