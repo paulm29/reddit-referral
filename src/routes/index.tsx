@@ -1,13 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { getNeonDatabaseStatus } from '@/data/neon'
 import { authClient } from '@/lib/neon-auth'
 
 export const Route = createFileRoute('/')({ component: App })
 
 type AuthMode = 'sign-in' | 'sign-up'
-type DatabaseStatus = Awaited<ReturnType<typeof getNeonDatabaseStatus>>
 
 export function App() {
   const [authMode, setAuthMode] = useState<AuthMode>('sign-up')
@@ -16,11 +14,6 @@ export function App() {
   const [authBusy, setAuthBusy] = useState(false)
   const [authError, setAuthError] = useState<string | null>(null)
   const [authMessage, setAuthMessage] = useState<string | null>(null)
-  const [databaseStatus, setDatabaseStatus] = useState<DatabaseStatus | null>(
-    null,
-  )
-  const [databaseLoading, setDatabaseLoading] = useState(false)
-  const [databaseError, setDatabaseError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!authClient) {
@@ -139,24 +132,6 @@ export function App() {
     }
   }
 
-  async function handleDatabaseCheck() {
-    setDatabaseLoading(true)
-    setDatabaseError(null)
-    setDatabaseStatus(null)
-
-    try {
-      setDatabaseStatus(await getNeonDatabaseStatus())
-    } catch (error) {
-      setDatabaseError(
-        error instanceof Error
-          ? error.message
-          : 'Unable to connect to Neon Postgres',
-      )
-    } finally {
-      setDatabaseLoading(false)
-    }
-  }
-
   return (
     <main className="min-h-screen bg-slate-950 px-6 py-16 text-slate-100">
       <div className="mx-auto max-w-5xl">
@@ -167,11 +142,10 @@ export function App() {
           Neon services are ready to connect
         </h1>
         <p className="mb-10 max-w-2xl text-slate-300">
-          Create an account with Neon Auth and check the server-side Postgres
-          connection.
+          Create an account with Neon Auth to manage your referral access.
         </p>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="max-w-xl">
           <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
             <h2 className="mb-1 text-xl font-semibold">Neon Auth</h2>
             <p className="mb-6 text-sm text-slate-400">
@@ -265,39 +239,6 @@ export function App() {
               <p role="status" className="mt-4 text-sm text-emerald-300">
                 {authMessage}
               </p>
-            )}
-          </section>
-
-          <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
-            <h2 className="mb-1 text-xl font-semibold">Neon Postgres</h2>
-            <p className="mb-6 text-sm text-slate-400">
-              Server-side query using the pooled connection
-            </p>
-            <button
-              type="button"
-              onClick={handleDatabaseCheck}
-              disabled={databaseLoading}
-              className="rounded-lg bg-cyan-600 px-4 py-2 font-semibold hover:bg-cyan-500 disabled:opacity-50"
-            >
-              {databaseLoading ? 'Checking…' : 'Check database connection'}
-            </button>
-            {databaseError && (
-              <p role="alert" className="mt-4 text-sm text-red-300">
-                {databaseError}
-              </p>
-            )}
-            {databaseStatus && (
-              <div role="status" className="mt-4 space-y-1 text-sm">
-                <p>
-                  Connected to{' '}
-                  <span className="font-medium text-emerald-300">
-                    {databaseStatus.database}
-                  </span>
-                </p>
-                <p className="break-all text-slate-400">
-                  Server time: {databaseStatus.serverTime}
-                </p>
-              </div>
             )}
           </section>
         </div>

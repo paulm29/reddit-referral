@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 96" role="img">
+  <g fill="none" stroke="#fff7db" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <path d="M66 39h10a8 8 0 0 1 8 8v17a8 8 0 0 1-8 8H66" />
+    <path fill="#fbbf24" d="M18 29h48v52a8 8 0 0 1-8 8H26a8 8 0 0 1-8-8z" />
+    <path fill="#fff7db" d="M18 35c-7 0-10-5-8-10 2-5 7-6 10-4 1-8 11-11 17-6 5-9 19-7 21 2 7-3 15 2 14 9-1 6-5 9-10 9z" />
+  </g>
+  <path d="M29 48v26M42 48v26M55 48v26" stroke="#b45309" stroke-linecap="round" stroke-width="4" />
+  <circle cx="75" cy="68" r="13" fill="#f59e0b" stroke="#fff7db" stroke-width="3" />
+  <path d="M75 60v16m5-12c-1-2-3-3-5-3-3 0-5 2-5 4 0 6 10 2 10 7 0 2-2 4-5 4-2 0-4-1-5-3" fill="none" stroke="#78350f" stroke-linecap="round" stroke-width="2.5" />
+  <text x="105" y="65" fill="#fff7db" font-family="Arial, Helvetica, sans-serif" font-size="39" font-weight="800" letter-spacing="1">BEER MONEY</text>
+</svg>

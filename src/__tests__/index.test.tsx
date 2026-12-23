@@ -20,7 +20,7 @@ vi.mock('../data/neon', () => ({
 }))
 
 describe('Home route', () => {
-  it('renders the Neon Auth and Postgres setup', () => {
+  it('renders the Neon Auth setup without the Postgres section', () => {
     authMock.client = {
       getSession: () => Promise.resolve({ data: null, error: null }),
       signIn: { email: () => Promise.resolve({ data: null, error: null }) },
@@ -32,7 +32,7 @@ describe('Home route', () => {
 
     expect(html).toContain('Neon services are ready to connect')
     expect(html).toContain('Neon Auth')
-    expect(html).toContain('Neon Postgres')
+    expect(html).not.toContain('Neon Postgres')
   })
 
   it('renders the page with an explicit warning when Neon Auth is unconfigured', () => {
@@ -42,6 +42,6 @@ describe('Home route', () => {
 
     expect(html).toContain('Neon Auth is not configured')
     expect(html).toContain('VITE_NEON_AUTH_URL')
-    expect(html).toContain('Neon Postgres')
+    expect(html).not.toContain('Neon Postgres')
   })
 })
