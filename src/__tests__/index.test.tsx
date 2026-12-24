@@ -20,7 +20,7 @@ vi.mock('../data/neon', () => ({
 }))
 
 describe('Home route', () => {
-  it('renders the Neon Auth setup without the Postgres section', () => {
+  it('renders account management without the Postgres section', () => {
     authMock.client = {
       getSession: () => Promise.resolve({ data: null, error: null }),
       signIn: { email: () => Promise.resolve({ data: null, error: null }) },
@@ -28,20 +28,42 @@ describe('Home route', () => {
       signOut: () => Promise.resolve({ data: null, error: null }),
     }
 
-    const html = renderToString(<App />)
+    const html = renderToString(
+      <App
+        referralResult={{
+          status: 'loaded',
+          referrals: [
+            {
+              referral_id: 7,
+              company: 'Example Company',
+              title: 'First referral',
+              description: 'A discount for new customers',
+              instructions: 'Use code WELCOME7 at checkout.',
+              offer_url: 'https://example.com/offers/welcome',
+              code: 'WELCOME7',
+            },
+          ],
+        }}
+      />,
+    )
 
-    expect(html).toContain('Neon services are ready to connect')
-    expect(html).toContain('Neon Auth')
+    expect(html).toContain('Home')
+    expect(html).toContain('WELCOME7')
+    expect(html.indexOf('Available referrals')).toBeLessThan(
+      html.indexOf('Create account'),
+    )
+    expect(html).toContain('Create account')
     expect(html).not.toContain('Neon Postgres')
   })
 
   it('renders the page with an explicit warning when Neon Auth is unconfigured', () => {
     authMock.client = null
 
-    const html = renderToString(<App />)
+    const html = renderToString(<App referralResult={{ status: 'error' }} />)
 
     expect(html).toContain('Neon Auth is not configured')
     expect(html).toContain('VITE_NEON_AUTH_URL')
+    expect(html).toContain('Referral data could not be loaded')
     expect(html).not.toContain('Neon Postgres')
   })
 })

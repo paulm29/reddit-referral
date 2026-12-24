@@ -1,4 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { AddReferralForm } from '@/components/AddReferralForm'
 import { ReferralTable } from '@/components/ReferralTable'
 import { getReferrals } from '@/data/referrals'
 
@@ -27,6 +28,7 @@ export const Route = createFileRoute('/referrals')({
 
 function ReferralsPage() {
   const referrals = Route.useLoaderData()
+  const router = useRouter()
 
   return (
     <main className="min-h-screen bg-slate-950 px-6 py-12 text-slate-100">
@@ -38,6 +40,7 @@ function ReferralsPage() {
         <p className="mb-8 max-w-2xl text-slate-300">
           Referral offers and their codes, loaded from Neon Postgres.
         </p>
+        <AddReferralForm onCreated={() => router.invalidate()} />
         <ReferralTable referrals={referrals} />
       </div>
     </main>

@@ -22,7 +22,10 @@ export function ReferralTable({ referrals }: { referrals: Array<Referral> }) {
               ID
             </th>
             <th scope="col" className="px-5 py-4">
-              Name
+              Company
+            </th>
+            <th scope="col" className="px-5 py-4">
+              Offer
             </th>
             <th scope="col" className="px-5 py-4">
               Description
@@ -35,12 +38,25 @@ export function ReferralTable({ referrals }: { referrals: Array<Referral> }) {
         <tbody className="divide-y divide-slate-800">
           {referrals.map((referral) => (
             <tr key={referral.referral_id} className="align-top">
-              <td className="whitespace-nowrap px-5 py-4 text-slate-400">
-                {referral.referral_id}
+              <td className="whitespace-nowrap px-5 py-4">
+                <a
+                  href={`/referrals/${referral.referral_id}`}
+                  className="text-cyan-300 hover:text-cyan-200"
+                >
+                  {referral.referral_id}
+                </a>
               </td>
               <th scope="row" className="px-5 py-4 font-medium text-slate-100">
-                {referral.name}
+                {referral.company}
               </th>
+              <td className="px-5 py-4">
+                <a
+                  href={`/referrals/${referral.referral_id}`}
+                  className="text-cyan-300 hover:text-cyan-200"
+                >
+                  {referral.title}
+                </a>
+              </td>
               <td className="px-5 py-4 text-slate-300">
                 {referral.description}
               </td>

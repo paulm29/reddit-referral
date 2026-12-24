@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router'
 
 import { useState } from 'react'
-import { Gift, Home, Info, Menu, X } from 'lucide-react'
+import { Gift, Home, Info, Menu, UserRound, X } from 'lucide-react'
+import { authClient } from '@/lib/neon-auth'
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false)
@@ -70,6 +71,8 @@ export default function Header() {
             <span className="font-medium">Referrals</span>
           </Link>
 
+          <ProfileNavigationLink onClick={() => setIsOpen(false)} />
+
           <Link
             to="/about"
             onClick={() => setIsOpen(false)}
@@ -85,5 +88,44 @@ export default function Header() {
         </nav>
       </aside>
     </>
+  )
+}
+
+function ProfileNavigationLink({ onClick }: { onClick: () => void }) {
+  if (!authClient) {
+    return null
+  }
+
+  return (
+    <AuthenticatedProfileNavigationLink client={authClient} onClick={onClick} />
+  )
+}
+
+function AuthenticatedProfileNavigationLink({
+  client,
+  onClick,
+}: {
+  client: NonNullable<typeof authClient>
+  onClick: () => void
+}) {
+  const { data: session, isPending } = client.useSession()
+
+  if (isPending || !session?.user) {
+    return null
+  }
+
+  return (
+    <Link
+      to="/profile"
+      onClick={onClick}
+      className="mb-2 flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-gray-800"
+      activeProps={{
+        className:
+          'mb-2 flex items-center gap-3 rounded-lg bg-cyan-600 p-3 transition-colors hover:bg-cyan-700',
+      }}
+    >
+      <UserRound size={20} />
+      <span className="font-medium">Profile</span>
+    </Link>
   )
 }
