@@ -11,7 +11,7 @@ const referralSchema = z.object({
   description: z.string(),
   instructions: z.string().nullable(),
   offer_url: z.string().nullable(),
-  code: z.string(),
+  code: z.string().nullable(),
 })
 
 export type Referral = z.infer<typeof referralSchema>
@@ -28,9 +28,23 @@ export const getReferrals = createServerFn({
 
     const sql = neon(databaseUrl)
     const rows = await sql`
-      SELECT referral_id, company, title, description, instructions, offer_url, code
-      FROM public.referral
-      ORDER BY referral_id
+      SELECT
+        r.referral_id,
+        r.company,
+        r.title,
+        r.description,
+        r.instructions,
+        r.offer_url,
+        random_code.code
+      FROM public.referral AS r
+      LEFT JOIN LATERAL (
+        SELECT rc.code
+        FROM public.referral_code AS rc
+        WHERE rc.referral_id = r.referral_id
+        ORDER BY random()
+        LIMIT 1
+      ) AS random_code ON true
+      ORDER BY r.referral_id
     `
 
     return z.array(referralSchema).parse(rows)
@@ -51,9 +65,23 @@ export const getReferralById = createServerFn({
 
       const sql = neon(databaseUrl)
       const rows = await sql`
-          SELECT referral_id, company, title, description, instructions, offer_url, code
-          FROM public.referral
-          WHERE referral_id = ${data.referralId}
+          SELECT
+            r.referral_id,
+            r.company,
+            r.title,
+            r.description,
+            r.instructions,
+            r.offer_url,
+            random_code.code
+          FROM public.referral AS r
+          LEFT JOIN LATERAL (
+            SELECT rc.code
+            FROM public.referral_code AS rc
+            WHERE rc.referral_id = r.referral_id
+            ORDER BY random()
+            LIMIT 1
+          ) AS random_code ON true
+          WHERE r.referral_id = ${data.referralId}
           LIMIT 1
         `
 
@@ -136,7 +164,6 @@ export const createReferral = createServerFn({
       description: z.string().trim().min(1).max(5000),
       instructions: z.string().trim().max(5000),
       offerUrl: z.string().trim().max(2048),
-      code: z.string().trim().min(1).max(255),
     }),
   )
   .handler(async ({ data }) =>
@@ -149,6 +176,18 @@ export const createReferral = createServerFn({
       }
 
       const sql = neon(databaseUrl)
+      const existing = await sql`
+        SELECT referral_id
+        FROM public.referral
+        WHERE company = ${data.company}
+          AND title = ${data.title}
+        LIMIT 1
+      `
+
+      if (existing.length) {
+        return { status: 'duplicate' as const }
+      }
+
       const insertedReferrals = await sql`
         INSERT INTO public.referral (
           company,
@@ -156,8 +195,7 @@ export const createReferral = createServerFn({
           amount,
           description,
           instructions,
-          offer_url,
-          code
+          offer_url
         )
         VALUES (
           ${data.company},
@@ -165,10 +203,8 @@ export const createReferral = createServerFn({
           ${data.amount},
           ${data.description},
           ${data.instructions || null},
-          ${data.offerUrl || null},
-          ${data.code}
+          ${data.offerUrl || null}
         )
-        ON CONFLICT (code) DO NOTHING
         RETURNING
           referral_id,
           company,
@@ -176,7 +212,7 @@ export const createReferral = createServerFn({
           description,
           instructions,
           offer_url,
-          code
+          NULL::text AS code
       `
       const referral = z.array(referralSchema).parse(insertedReferrals).at(0)
 

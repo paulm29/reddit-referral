@@ -62,7 +62,7 @@ export function ReferralTable({ referrals }: { referrals: Array<Referral> }) {
               </td>
               <td className="px-5 py-4">
                 <code className="rounded bg-slate-800 px-2 py-1 text-cyan-300">
-                  {referral.code}
+                  {referral.code ?? 'No code available'}
                 </code>
               </td>
             </tr>

@@ -31,7 +31,7 @@ export function ReferralDetails({ referral }: { referral: Referral }) {
           <dt className="font-semibold text-slate-200">Referral code</dt>
           <dd className="mt-1">
             <code className="rounded bg-slate-800 px-2 py-1 text-cyan-300">
-              {referral.code}
+              {referral.code ?? 'No code available'}
             </code>
           </dd>
         </div>

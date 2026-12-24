@@ -44,6 +44,6 @@ describe('AddReferralForm', () => {
     expect(html).toContain('Company')
     expect(html).toContain('Offer title')
     expect(html).toContain('Amount')
-    expect(html).toContain('Referral code')
+    expect(html).not.toContain('name="code"')
   })
 })

@@ -63,12 +63,11 @@ function AddReferralFormFields({
           description: String(formData.get('description') ?? ''),
           instructions: String(formData.get('instructions') ?? ''),
           offerUrl: String(formData.get('offerUrl') ?? ''),
-          code: String(formData.get('code') ?? ''),
         },
       })
 
       if (result.status === 'duplicate') {
-        setError('That referral code is already in use.')
+        setError('That referral has already been added.')
         return
       }
 
@@ -122,16 +121,6 @@ function AddReferralFormFields({
             type="number"
             min={0}
             step={1}
-            required
-            className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-slate-100"
-          />
-        </label>
-        <label className="grid gap-1 text-sm">
-          Referral code
-          <input
-            name="code"
-            type="text"
-            maxLength={255}
             required
             className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-slate-100"
           />
