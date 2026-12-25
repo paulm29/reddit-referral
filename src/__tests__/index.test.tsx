@@ -23,6 +23,7 @@ describe('Home route', () => {
   it('renders account management without the Postgres section', () => {
     authMock.client = {
       getSession: () => Promise.resolve({ data: null, error: null }),
+      useSession: () => ({ data: null, isPending: false }),
       signIn: { email: () => Promise.resolve({ data: null, error: null }) },
       signUp: { email: () => Promise.resolve({ data: null, error: null }) },
       signOut: () => Promise.resolve({ data: null, error: null }),
@@ -51,9 +52,9 @@ describe('Home route', () => {
     expect(html).toContain('Home')
     expect(html).toContain('WELCOME7')
     expect(html.indexOf('Available referrals')).toBeLessThan(
-      html.indexOf('Create account'),
+      html.indexOf('Login'),
     )
-    expect(html).toContain('Create account')
+    expect(html).toContain('Login')
     expect(html).not.toContain('Neon Postgres')
   })
 

@@ -4,13 +4,21 @@ import { authClient } from '@/lib/neon-auth'
 
 type AuthMode = 'sign-in' | 'sign-up'
 
-export function AccountAuthForm() {
-  const [authMode, setAuthMode] = useState<AuthMode>('sign-up')
+export function AccountAuthForm({
+  onAuthenticatedChange,
+}: {
+  onAuthenticatedChange?: (authenticated: boolean) => void
+}) {
+  const [authMode, setAuthMode] = useState<AuthMode>('sign-in')
   const [userEmail, setUserEmail] = useState<string | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [authBusy, setAuthBusy] = useState(false)
   const [authError, setAuthError] = useState<string | null>(null)
   const [authMessage, setAuthMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    onAuthenticatedChange?.(userEmail !== null)
+  }, [onAuthenticatedChange, userEmail])
 
   useEffect(() => {
     if (!authClient) {
@@ -189,7 +197,7 @@ export function AccountAuthForm() {
                 ? 'Working…'
                 : authMode === 'sign-up'
                   ? 'Create account'
-                  : 'Sign in'}
+                  : 'Login'}
             </button>
           </form>
           <button
@@ -202,8 +210,8 @@ export function AccountAuthForm() {
             className="mt-4 text-sm text-cyan-300 hover:text-cyan-200"
           >
             {authMode === 'sign-up'
-              ? 'Already have an account? Sign in'
-              : 'Need an account? Sign up'}
+              ? 'Already have an account? Login'
+              : "Don't have an account? Create account"}
           </button>
         </>
       )}

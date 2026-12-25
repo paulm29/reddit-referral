@@ -236,7 +236,7 @@ function CreateAccountNavigationLink({
       variant={variant}
       onNavigate={onNavigate}
     >
-      Create account
+      Login
     </NavigationItem>
   )
 }

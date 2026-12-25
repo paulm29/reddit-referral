@@ -30,7 +30,7 @@ describe('Header account navigation', () => {
     expect(html).toContain('lg:hidden')
   })
 
-  it('shows Create account when the user is signed out', () => {
+  it('shows Login when the user is signed out', () => {
     authMock.client = {
       useSession: () => ({ data: null, isPending: false }),
     }
@@ -38,7 +38,7 @@ describe('Header account navigation', () => {
     const html = renderToString(<Header />)
 
     expect(html).toContain('href="/create-account"')
-    expect(html).toContain('Create account')
+    expect(html).toContain('Login')
     expect(html).not.toContain('href="/logout"')
   })
 

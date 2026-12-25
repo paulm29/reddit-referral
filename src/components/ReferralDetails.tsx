@@ -15,10 +15,6 @@ export function ReferralDetails({ referral }: { referral: Referral }) {
       </h1>
       <dl className="space-y-5">
         <div>
-          <dt className="font-semibold text-slate-200">Referral ID</dt>
-          <dd className="mt-1 text-slate-300">{referral.referral_id}</dd>
-        </div>
-        <div>
           <dt className="font-semibold text-slate-200">Description</dt>
           <dd className="mt-1 text-slate-300">{referral.description}</dd>
         </div>

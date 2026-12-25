@@ -12,6 +12,8 @@ vi.mock('../lib/neon-auth', () => ({
 
 vi.mock('../data/referrals', () => ({
   addUserReferralCode: vi.fn(),
+  getUserReferralCode: vi.fn(),
+  updateUserReferralCode: vi.fn(),
 }))
 
 describe('ReferralCodeForm', () => {
@@ -25,7 +27,7 @@ describe('ReferralCodeForm', () => {
     expect(html).not.toContain('Add your referral code')
   })
 
-  it('renders for signed-in users with a session token', () => {
+  it('loads the signed-in user code before showing the add or edit form', () => {
     authMock.client = {
       useSession: () => ({
         data: {
@@ -38,7 +40,8 @@ describe('ReferralCodeForm', () => {
 
     const html = renderToString(<ReferralCodeForm referralId={7} />)
 
-    expect(html).toContain('Add your referral code')
-    expect(html).toContain('Enter your referral code')
+    expect(html).toContain('Your referral code')
+    expect(html).toContain('Loading your referral code...')
+    expect(html).not.toContain('name="code"')
   })
 })
