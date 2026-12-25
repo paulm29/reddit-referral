@@ -37,6 +37,7 @@ describe('Home route', () => {
               referral_id: 7,
               company: 'Example Company',
               title: 'First referral',
+              amount: 10,
               description: 'A discount for new customers',
               instructions: 'Use code WELCOME7 at checkout.',
               offer_url: 'https://example.com/offers/welcome',

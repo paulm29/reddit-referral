@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { UserReferralCode } from '@/data/profile'
 import { getCurrentUserReferralCodes } from '@/data/profile'
+import { CopyableCode } from '@/components/CopyableCode'
 
 export function UserReferralCodes({ token }: { token: string }) {
   const [referralCodes, setReferralCodes] =
@@ -30,7 +31,7 @@ export function UserReferralCodes({ token }: { token: string }) {
   }, [token])
 
   return (
-    <section className="mt-8">
+    <section>
       <h2 className="mb-4 text-2xl font-semibold">Your referral codes</h2>
       {loadError ? (
         <p role="alert" className="text-red-300">
@@ -80,9 +81,7 @@ export function UserReferralCodesTable({
                   </a>
                 </th>
                 <td className="px-5 py-4">
-                  <code className="rounded bg-slate-800 px-2 py-1 text-cyan-300">
-                    {referralCode.code}
-                  </code>
+                  <CopyableCode code={referralCode.code} />
                 </td>
               </tr>
             ))

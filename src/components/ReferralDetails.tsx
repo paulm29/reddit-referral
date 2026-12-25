@@ -1,5 +1,6 @@
 import type { Referral } from '@/data/referrals'
 import { ReferralCodeForm } from '@/components/ReferralCodeForm'
+import { CopyableCode } from '@/components/CopyableCode'
 
 export function ReferralDetails({ referral }: { referral: Referral }) {
   const isHttpOfferUrl = /^https?:\/\//i.test(referral.offer_url ?? '')
@@ -30,9 +31,7 @@ export function ReferralDetails({ referral }: { referral: Referral }) {
         <div>
           <dt className="font-semibold text-slate-200">Referral code</dt>
           <dd className="mt-1">
-            <code className="rounded bg-slate-800 px-2 py-1 text-cyan-300">
-              {referral.code ?? 'No code available'}
-            </code>
+            <CopyableCode code={referral.code} />
           </dd>
         </div>
         <div>

@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as LogoutRouteImport } from './routes/logout'
+import { Route as CreateAccountRouteImport } from './routes/create-account'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ReferralsReferralIdRouteImport } from './routes/referrals_.$referralId'
@@ -23,6 +25,16 @@ const ReferralsRoute = ReferralsRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LogoutRoute = LogoutRouteImport.update({
+  id: '/logout',
+  path: '/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreateAccountRoute = CreateAccountRouteImport.update({
+  id: '/create-account',
+  path: '/create-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -44,6 +56,8 @@ const ReferralsReferralIdRoute = ReferralsReferralIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/create-account': typeof CreateAccountRoute
+  '/logout': typeof LogoutRoute
   '/profile': typeof ProfileRoute
   '/referrals': typeof ReferralsRoute
   '/referrals/$referralId': typeof ReferralsReferralIdRoute
@@ -51,6 +65,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/create-account': typeof CreateAccountRoute
+  '/logout': typeof LogoutRoute
   '/profile': typeof ProfileRoute
   '/referrals': typeof ReferralsRoute
   '/referrals/$referralId': typeof ReferralsReferralIdRoute
@@ -59,6 +75,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/create-account': typeof CreateAccountRoute
+  '/logout': typeof LogoutRoute
   '/profile': typeof ProfileRoute
   '/referrals': typeof ReferralsRoute
   '/referrals_/$referralId': typeof ReferralsReferralIdRoute
@@ -68,15 +86,26 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/create-account'
+    | '/logout'
     | '/profile'
     | '/referrals'
     | '/referrals/$referralId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/profile' | '/referrals' | '/referrals/$referralId'
+  to:
+    | '/'
+    | '/about'
+    | '/create-account'
+    | '/logout'
+    | '/profile'
+    | '/referrals'
+    | '/referrals/$referralId'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/create-account'
+    | '/logout'
     | '/profile'
     | '/referrals'
     | '/referrals_/$referralId'
@@ -85,6 +114,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  CreateAccountRoute: typeof CreateAccountRoute
+  LogoutRoute: typeof LogoutRoute
   ProfileRoute: typeof ProfileRoute
   ReferralsRoute: typeof ReferralsRoute
   ReferralsReferralIdRoute: typeof ReferralsReferralIdRoute
@@ -104,6 +135,20 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/logout': {
+      id: '/logout'
+      path: '/logout'
+      fullPath: '/logout'
+      preLoaderRoute: typeof LogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/create-account': {
+      id: '/create-account'
+      path: '/create-account'
+      fullPath: '/create-account'
+      preLoaderRoute: typeof CreateAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -133,6 +178,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  CreateAccountRoute: CreateAccountRoute,
+  LogoutRoute: LogoutRoute,
   ProfileRoute: ProfileRoute,
   ReferralsRoute: ReferralsRoute,
   ReferralsReferralIdRoute: ReferralsReferralIdRoute,

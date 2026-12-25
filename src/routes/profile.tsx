@@ -100,8 +100,10 @@ function AuthenticatedProfilePage({
         </p>
       ) : profile ? (
         <>
-          <ProfileDetails profile={profile} />
           {sessionToken && <UserReferralCodes token={sessionToken} />}
+          <div className="mt-8">
+            <ProfileDetails profile={profile} />
+          </div>
         </>
       ) : (
         <p role="alert" className="text-red-300">

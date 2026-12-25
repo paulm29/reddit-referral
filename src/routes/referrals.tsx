@@ -38,7 +38,12 @@ function ReferralsPage() {
         </p>
         <h1 className="mb-3 text-3xl font-bold tracking-tight">Referrals</h1>
         <p className="mb-8 max-w-2xl text-slate-300">
-          Referral offers and their codes, loaded from Neon Postgres.
+          All referral offers sorted by highest amount to lowest. Click column
+          headers to sort another way.
+        </p>
+        <p className="mb-8 max-w-2xl text-slate-300">
+          A random referral code is displayed. Create an account to add your own
+          code.
         </p>
         <AddReferralForm onCreated={() => router.invalidate()} />
         <ReferralTable referrals={referrals} />

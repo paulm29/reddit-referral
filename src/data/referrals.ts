@@ -8,6 +8,7 @@ const referralSchema = z.object({
   referral_id: z.number().int(),
   company: z.string(),
   title: z.string(),
+  amount: z.number().int(),
   description: z.string(),
   instructions: z.string().nullable(),
   offer_url: z.string().nullable(),
@@ -32,6 +33,7 @@ export const getReferrals = createServerFn({
         r.referral_id,
         r.company,
         r.title,
+        r.amount,
         r.description,
         r.instructions,
         r.offer_url,
@@ -44,7 +46,7 @@ export const getReferrals = createServerFn({
         ORDER BY random()
         LIMIT 1
       ) AS random_code ON true
-      ORDER BY r.referral_id
+      ORDER BY r.amount DESC, r.referral_id ASC
     `
 
     return z.array(referralSchema).parse(rows)
@@ -69,6 +71,7 @@ export const getReferralById = createServerFn({
             r.referral_id,
             r.company,
             r.title,
+            r.amount,
             r.description,
             r.instructions,
             r.offer_url,
@@ -209,6 +212,7 @@ export const createReferral = createServerFn({
           referral_id,
           company,
           title,
+          amount,
           description,
           instructions,
           offer_url,
